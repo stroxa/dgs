@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DGS Çalışma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="brand-text">DGS</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+            <a href="#" class="nav-link" data-page="subjects">Konular</a>
+            <a href="#" class="nav-link" data-page="calendar">Takvim</a>
+            <a href="#" class="nav-link" data-page="notes">Notlar</a>
+            <a href="#" class="nav-link" data-page="exams">Denemeler</a>
+            <a href="#" class="nav-link" data-page="tasks">Gorevler</a>
+        </div>
+        <div class="nav-actions">
+            <button id="file-status-btn" class="file-status-btn" title="Veri dosyası">
+                <span class="file-dot"></span>
+                <span class="file-label">Baglanmadi</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- File Setup Modal -->
+    <div class="overlay" id="file-setup-overlay">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h2 class="dialog-title">Veri Dosyasi</h2>
+                <p class="dialog-desc">Verilerinizi tasınabilir bir JSON dosyasında saklayın.</p>
+            </div>
+            <div class="dialog-options">
+                <button class="dialog-option primary" id="file-new-btn">
+                    <span class="dialog-option-title">Yeni Basla</span>
+                    <span class="dialog-option-desc">Yeni bir dgs-data.json olustur</span>
+                </button>
+                <button class="dialog-option" id="file-open-btn">
+                    <span class="dialog-option-title">Mevcut Dosyayı Aç</span>
+                    <span class="dialog-option-desc">Daha önce kaydedilen dosyayı yukle</span>
+                </button>
+            </div>
+            <div class="dialog-footer">
+                <button class="link-btn" id="file-skip-btn">Şimdilik atla (yalnizca tarayicida sakla)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main" id="main"></main>
+
+    <!-- Modal -->
+    <div class="overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title"></h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer">
+                <button class="btn btn-ghost" id="modal-cancel">Iptal</button>
+                <button class="btn btn-primary" id="modal-confirm">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+    <script src="assets/js/subjects.js"></script>
+    <script src="assets/js/calendar.js"></script>
+    <script src="assets/js/notes.js"></script>
+    <script src="assets/js/exams.js"></script>
+    <script src="assets/js/tasks.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>
