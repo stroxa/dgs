@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"\nconst SCORE_TYPES = {\n    say: { sayKat: 3.8717, sozKat: 2.4289 },\n    soz: { sayKat: 2.4289, sozKat: 3.8717 },\n    ea:  { sayKat: 3.1503, sozKat: 3.1503 }\n};\nconst say = 20, soz = 2, obp = 3.25;\nconst obpBonus = obp * 25;\nObject.entries\\(SCORE_TYPES\\).forEach\\(\\([k, t]\\) => {\n    const score = 100 + say * t.sayKat + soz * t.sozKat + obpBonus;\n    console.log\\(k.toUpperCase\\(\\) + ':', score.toFixed\\(3\\)\\);\n}\\);\n\")",
+      "Bash(node -e \"\nconst SCORE_TYPES = {\n    say: { sayKat: 3.87175, sozKat: 2.42897 },\n    soz: { sayKat: 2.42897, sozKat: 3.87175 },\n    ea:  { sayKat: 3.15036, sozKat: 3.15036 }\n};\nconst say = 20, soz = 2, obp = 3.25;\nconst obpBonus = obp * 25;\nObject.entries\\(SCORE_TYPES\\).forEach\\(\\([k, t]\\) => {\n    const score = 100 + say * t.sayKat + soz * t.sozKat + obpBonus;\n    console.log\\(k.toUpperCase\\(\\) + ':', score.toFixed\\(3\\), '\\(beklenen:', k==='say'?'263.543':k==='soz'?'237.573':'250.557', '\\)'\\);\n}\\);\n\")",
+      "Bash(gh auth status 2>&1)",
+      "Bash(rm -rf .git && git init && git add README.md assets/ index.html && git status)",
+      "Bash(git commit -m \"init\")"
+    ]
+  }
+}

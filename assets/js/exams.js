@@ -382,8 +382,9 @@ const Exams = {
 
     confirmDeleteExam(id) {
         App.showConfirm('Bu denemeyi silmek istediginizden emin misiniz?', () => {
+            Storage.saveUndoSnapshot();
             Storage.deleteExam(id);
-            App.showToast('Deneme silindi', 'info');
+            App.showToast('Deneme silindi', 'info', true);
             App.navigateTo('exams');
         });
     },

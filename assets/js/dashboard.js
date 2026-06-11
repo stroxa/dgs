@@ -201,7 +201,7 @@ const Dashboard = {
         const tasks    = Storage.getTasks();
         const exams    = Storage.getExams();
 
-        const todayStr   = new Date().toISOString().split('T')[0];
+        const todayStr   = Storage.localDateStr(new Date());
         const jsDay      = new Date().getDay();
         const todayIdx   = jsDay === 0 ? 6 : jsDay - 1;
         const pendingTasks = tasks.filter(t => {
@@ -250,7 +250,7 @@ const Dashboard = {
     },
 
     renderTodayPlan() {
-        const todayStr  = new Date().toISOString().split('T')[0];
+        const todayStr  = Storage.localDateStr(new Date());
         const jsDay     = new Date().getDay();
         const todayIdx  = jsDay === 0 ? 6 : jsDay - 1;
         const plan      = Storage.getStudyPlan();
@@ -272,22 +272,20 @@ const Dashboard = {
         const planHtml = todayPlan.map((item, idx) => {
             const subject   = subjects.find(s => s.id === item.subjectId);
             const color     = subject ? (subject.color || '#7c5af0') : '#7c5af0';
-            const itemStyle = item.done ? 'opacity:0.5;text-decoration:line-through' : '';
-            const videos    = item.videoNames && item.videoNames.length > 0
-                ? item.videoNames.map(v => `<div class="today-plan-video">${this.esc(v)}</div>`).join('')
-                : '';
+            const videoName = item.videoNames && item.videoNames.length > 0 ? item.videoNames[0] : null;
+            const subtitle  = videoName || item.subtopicName
+                || (item.count > 1 ? item.count + ' video' : null);
             return `
-                <div class="today-plan-item" style="${itemStyle}">
+                <div class="today-plan-item" style="${item.done ? 'opacity:0.55' : ''}">
                     <div class="today-plan-header">
                         <div class="task-checkbox ${item.done ? 'checked' : ''}"
                             data-dash-plan-idx="${idx}" style="flex-shrink:0">
                             ${item.done ? '&#10003;' : ''}
                         </div>
                         <div class="color-dot" style="background:${color}"></div>
-                        <span class="today-plan-subject">${this.esc(item.subjectName)}</span>
-                        <span class="today-plan-count">${item.count} video</span>
+                        <span class="today-plan-subject" style="${item.done ? 'text-decoration:line-through' : ''}">${this.esc(item.subjectName)}</span>
+                        ${subtitle ? `<span class="today-plan-count">— ${this.esc(subtitle)}</span>` : ''}
                     </div>
-                    ${videos ? `<div class="today-plan-videos">${videos}</div>` : ''}
                 </div>
             `;
         }).join('');
@@ -499,7 +497,7 @@ const Dashboard = {
     },
 
     bindTodayPlanEvents() {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = Storage.localDateStr(new Date());
         document.querySelectorAll('[data-dash-plan-idx]').forEach(el => {
             el.onclick = () => {
                 const idx = parseInt(el.dataset.dashPlanIdx);

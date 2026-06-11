@@ -17,9 +17,26 @@ const Storage = {
 
     fileHandle: null,
     fileApiSupported: typeof window !== 'undefined' && 'showSaveFilePicker' in window,
+    _undoSnapshot: null,
+
+    saveUndoSnapshot() {
+        this._undoSnapshot = JSON.stringify(this.getAllData());
+    },
+
+    undo() {
+        if (!this._undoSnapshot) { return false; }
+        this.loadAllData(JSON.parse(this._undoSnapshot));
+        this._undoSnapshot = null;
+        this.syncToFile();
+        return true;
+    },
+
+    clearUndoSnapshot() {
+        this._undoSnapshot = null;
+    },
 
     generateId() {
-        return 'id_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36);
+        return 'id_' + Math.random().toString(36).slice(2, 11) + '_' + Date.now().toString(36);
     },
 
     save(key, data) {
@@ -369,6 +386,13 @@ const Storage = {
         this.saveTasks(tasks);
     },
 
+    localDateStr(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    },
+
     getStudyStreak() {
         const plan = this.getStudyPlan();
         const now  = new Date();
@@ -376,14 +400,14 @@ const Storage = {
         let streak = 0;
         const date = new Date(now);
 
-        const todayStr   = date.toISOString().split('T')[0];
+        const todayStr   = this.localDateStr(date);
         const todayItems = plan[todayStr] || [];
         if (!todayItems.some(item => item.done)) {
             date.setDate(date.getDate() - 1);
         }
 
         for (let i = 0; i < 365; i++) {
-            const dateStr = date.toISOString().split('T')[0];
+            const dateStr = this.localDateStr(date);
             const items   = plan[dateStr] || [];
             if (items.length === 0 || !items.some(item => item.done)) { break; }
             streak++;

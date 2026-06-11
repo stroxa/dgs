@@ -204,8 +204,9 @@ const Notes = {
 
     confirmDeleteNote(id) {
         App.showConfirm('Bu notu silmek istediginizden emin misiniz?', () => {
+            Storage.saveUndoSnapshot();
             Storage.deleteNote(id);
-            App.showToast('Not silindi', 'info');
+            App.showToast('Not silindi', 'info', true);
             App.navigateTo('notes');
         });
     },

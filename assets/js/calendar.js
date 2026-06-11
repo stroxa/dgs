@@ -14,28 +14,38 @@ const DgsCalendar = {
 
     render() {
         return `
-            <div class="page">
-                <div class="calendar-nav-bar">
-                    <div class="calendar-title" id="calendar-title">
-                        ${this.MONTH_NAMES[this.currentMonth]} ${this.currentYear}
+            <div class="cal-page-wrapper">
+                <!-- Sol: Detay Panel -->
+                <div class="cal-side-panel" id="cal-side-panel">
+                    <div class="cal-side-empty" id="cal-side-empty">
+                        <div class="cal-side-empty-icon">&#128197;</div>
+                        <div class="cal-side-empty-text">Detay icin bir gune tiklayin</div>
                     </div>
-                    <div class="calendar-nav-btns">
-                        <button class="btn btn-ghost btn-sm" id="cal-prev">&#9664;</button>
-                        <button class="btn btn-ghost btn-sm" id="cal-today">Bugun</button>
-                        <button class="btn btn-ghost btn-sm" id="cal-next">&#9654;</button>
-                    </div>
+                    <div id="day-detail-area"></div>
                 </div>
 
-                <div class="calendar-grid">
-                    <div class="calendar-weekdays">
-                        ${this.DAY_NAMES.map(d => `<div class="calendar-weekday">${d}</div>`).join('')}
+                <!-- Sag: Takvim -->
+                <div class="cal-main-area">
+                    <div class="calendar-nav-bar">
+                        <div class="calendar-title" id="calendar-title">
+                            ${this.MONTH_NAMES[this.currentMonth]} ${this.currentYear}
+                        </div>
+                        <div class="calendar-nav-btns">
+                            <button class="btn btn-ghost btn-sm" id="cal-prev">&#9664;</button>
+                            <button class="btn btn-ghost btn-sm" id="cal-today">Bugun</button>
+                            <button class="btn btn-ghost btn-sm" id="cal-next">&#9654;</button>
+                        </div>
                     </div>
-                    <div class="calendar-days" id="calendar-days">
-                        ${this.renderDays()}
+
+                    <div class="calendar-grid">
+                        <div class="calendar-weekdays">
+                            ${this.DAY_NAMES.map(d => `<div class="calendar-weekday">${d}</div>`).join('')}
+                        </div>
+                        <div class="calendar-days" id="calendar-days">
+                            ${this.renderDays()}
+                        </div>
                     </div>
                 </div>
-
-                <div id="day-detail-area"></div>
             </div>
         `;
     },
@@ -50,9 +60,11 @@ const DgsCalendar = {
         if (startOffset < 0) { startOffset = 6; }
 
         const today       = new Date();
-        const todayStr    = today.toISOString().split('T')[0];
+        today.setHours(0, 0, 0, 0);
+        const todayStr    = this.localDateStr(today);
         const plan        = Storage.getStudyPlan();
         const tasks       = Storage.getTasks();
+        const notes       = Storage.getNotes();
         const examDateStr = Storage.getSettings().examDate || '';
 
         let html = '';
@@ -77,38 +89,46 @@ const DgsCalendar = {
             const daysLeft   = examDateStr ? this.calcDaysLeftFromDate(dateStr, examDateStr) : null;
 
             let itemsHtml = '';
-            const maxShow = 3;
             let shown = 0;
 
-            planItems.slice(0, 2).forEach(item => {
-                if (shown >= maxShow) { return; }
-                const label      = item.videoNames && item.videoNames.length > 0
-                    ? item.subjectName + ': ' + item.videoNames[0]
-                    : item.subjectName + ' x' + item.count;
-                const doneClass  = isPast ? (item.done ? ' done' : ' undone') : '';
-                const statusHtml = isPast
-                    ? (item.done ? '<span class="cal-status ok">&#10003;</span>'
-                                 : '<span class="cal-status fail">&#215;</span>')
-                    : '';
-                itemsHtml += `<div class="cal-item study${doneClass}">${this.esc(label)}${statusHtml}</div>`;
+            planItems.forEach(item => {
+                const doneClass  = item.done ? ' done' : (isPast ? ' undone' : '');
+                const statusHtml = item.done
+                    ? '<span class="cal-status ok">&#10003;</span>'
+                    : (isPast ? '<span class="cal-status fail">&#215;</span>' : '');
+
+                if (item.videoNames && item.videoNames.length > 0) {
+                    // Her video adı ayrı satır
+                    item.videoNames.forEach(videoName => {
+                        const label = item.subjectName + ': ' + videoName;
+                        itemsHtml += `<div class="cal-item study${doneClass}">${this.esc(label)}${statusHtml}</div>`;
+                    });
+                } else {
+                    // Video ismi yok, konu x adet göster
+                    const label = item.subjectName + ' ×' + item.count;
+                    itemsHtml += `<div class="cal-item study${doneClass}">${this.esc(label)}${statusHtml}</div>`;
+                }
                 shown++;
             });
 
-            dayTasks.slice(0, maxShow - shown).forEach(task => {
+            dayTasks.forEach(task => {
                 const isRecurring = task.recurrence && task.recurrence.days && task.recurrence.days.length > 0;
                 const taskDoneDates = isRecurring ? (task.doneDates || (task.doneDate ? [task.doneDate] : [])) : [];
                 const isDone      = isRecurring ? taskDoneDates.includes(dateStr) : task.done;
-                const doneClass   = isPast ? (isDone ? ' done' : ' undone') : '';
-                const statusHtml  = isPast
-                    ? (isDone ? '<span class="cal-status ok">&#10003;</span>'
-                              : '<span class="cal-status fail">&#215;</span>')
-                    : '';
+                const doneClass   = isDone ? ' done' : (isPast ? ' undone' : '');
+                const statusHtml  = isDone
+                    ? '<span class="cal-status ok">&#10003;</span>'
+                    : (isPast ? '<span class="cal-status fail">&#215;</span>' : '');
                 itemsHtml += `<div class="cal-item task${doneClass}">${this.esc(task.title)}${statusHtml}</div>`;
                 shown++;
             });
 
-            const totalMore = (planItems.length + dayTasks.length) - shown;
-            const moreHtml  = totalMore > 0 ? `<div class="cal-more">+${totalMore} daha</div>` : '';
+            // Notlar — createdAt tarihi bu gune esit olanlar
+            const dayNotes = notes.filter(n => n.createdAt && n.createdAt.split('T')[0] === dateStr);
+            dayNotes.forEach(note => {
+                itemsHtml += `<div class="cal-item note">&#128221; ${this.esc(note.title || 'Not')}</div>`;
+                shown++;
+            });
 
             const countdownBadge = daysLeft !== null && daysLeft > 0 && dateStr >= todayStr
                 ? `<div class="cal-exam-countdown">${daysLeft}g</div>`
@@ -123,7 +143,7 @@ const DgsCalendar = {
                     data-date="${dateStr}">
                     <div class="cal-day-num">${d}</div>
                     ${countdownBadge}
-                    <div class="cal-items">${examDayLabel}${itemsHtml}${moreHtml}</div>
+                    <div class="cal-items">${examDayLabel}${itemsHtml}</div>
                 </div>
             `;
         }
@@ -144,88 +164,109 @@ const DgsCalendar = {
         const plan     = Storage.getStudyPlan();
         const tasks    = Storage.getTasks();
         const subjects = Storage.getSubjects();
+        const allNotes = Storage.getNotes();
 
         const planItems = plan[dateStr] || [];
         const dayTasks  = this.getTasksForDate(tasks, dateStr);
-        const todayStr  = new Date().toISOString().split('T')[0];
+        const dayNotes  = allNotes.filter(n => n.createdAt && n.createdAt.split('T')[0] === dateStr);
 
-        // Tarih formatla (UTC offset sorununu onle)
+        // Tarih formatla
         const parts    = dateStr.split('-');
         const dateObj  = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-        const dateLabel = dateObj.toLocaleDateString('tr-TR', {
-            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-        });
+        const weekday  = dateObj.toLocaleDateString('tr-TR', { weekday: 'long' });
+        const dayMonth = dateObj.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-        let studyHtml = planItems.length === 0
-            ? '<div style="color:var(--text-3);font-size:0.82rem">Bu gun icin calisma plani yok</div>'
+        const studyHtml = planItems.length === 0
+            ? '<div class="dd-empty">Bu gün için çalışma planı yok</div>'
             : planItems.map((item, idx) => {
-                const color = this.getSubjectColor(item.subjectId, subjects);
-                const videoListHtml = item.videoNames && item.videoNames.length > 0
-                    ? item.videoNames.map(v => `
-                        <div style="font-size:0.78rem;color:var(--text-2);padding-left:16px;
-                            border-left:2px solid rgba(124,90,240,0.3);margin-top:3px">
-                            ${this.esc(v)}
-                        </div>`).join('')
-                    : '';
-                const titleStyle = item.done ? 'font-weight:500;text-decoration:line-through;color:var(--text-3)' : 'font-weight:500';
+                const color     = this.getSubjectColor(item.subjectId, subjects);
+                const isDone    = !!item.done;
+                const videoName = item.videoNames && item.videoNames.length > 0 ? item.videoNames[0] : null;
+                const subtitle  = videoName || item.subtopicName
+                    || (item.count > 1 ? item.count + ' video' : null);
                 return `
-                    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
-                        <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem">
-                            <div class="task-checkbox ${item.done ? 'checked' : ''}"
-                                data-toggle-plan="${dateStr}" data-plan-idx="${idx}">
-                                ${item.done ? '&#10003;' : ''}
-                            </div>
-                            <div class="color-dot" style="background:${color}"></div>
-                            <span style="${titleStyle}">${this.esc(item.subjectName)}</span>
-                            <span style="margin-left:auto;color:var(--text-3)">${item.count} video</span>
+                    <div class="dd-plan-row">
+                        <div class="task-checkbox ${isDone ? 'checked' : ''}"
+                            data-toggle-plan="${dateStr}" data-plan-idx="${idx}"
+                            style="flex-shrink:0;margin-top:2px">
+                            ${isDone ? '&#10003;' : ''}
                         </div>
-                        ${videoListHtml}
+                        <div class="dd-plan-dot" style="background:${color}"></div>
+                        <div class="dd-plan-body">
+                            <div class="dd-plan-title ${isDone ? 'done-title' : ''}">
+                                ${this.esc(item.subjectName)}
+                                ${subtitle ? `<span class="dd-plan-count">— ${this.esc(subtitle)}</span>` : ''}
+                            </div>
+                        </div>
                     </div>
                 `;
             }).join('');
 
-        let tasksHtml = dayTasks.length === 0
-            ? '<div style="color:var(--text-3);font-size:0.82rem">Bu gun icin gorev yok</div>'
+        const tasksHtml = dayTasks.length === 0
+            ? '<div class="dd-empty">Bu gün için görev yok</div>'
             : dayTasks.map(task => {
                 const isRecurring   = task.recurrence && task.recurrence.days && task.recurrence.days.length > 0;
                 const taskDoneDates = isRecurring ? (task.doneDates || (task.doneDate ? [task.doneDate] : [])) : [];
                 const isDone        = isRecurring ? taskDoneDates.includes(dateStr) : task.done;
-                const recurLabel  = isRecurring
-                    ? `<span style="font-size:0.72rem;color:var(--accent-text);background:var(--accent-dim);
-                        padding:1px 5px;border-radius:3px;margin-left:auto">&#8635;</span>`
+                const PRIORITY_COLORS = { high: 'var(--red)', medium: 'var(--yellow)', low: 'var(--green)' };
+                const dotColor = PRIORITY_COLORS[task.priority] || PRIORITY_COLORS.medium;
+                const recurBadge = isRecurring
+                    ? `<span class="badge badge-accent" style="font-size:0.65rem;padding:1px 6px;margin-left:auto">&#8635;</span>`
+                    : '';
+                const highBadge = task.priority === 'high'
+                    ? `<span class="badge badge-red" style="font-size:0.65rem;padding:1px 6px">!</span>`
                     : '';
                 return `
-                    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;
-                        border-bottom:1px solid var(--border);font-size:0.85rem">
-                        <div class="task-checkbox ${isDone ? 'checked' : ''}" data-toggle-task="${task.id}">
+                    <div class="dd-task-row">
+                        <div class="task-checkbox ${isDone ? 'checked' : ''}"
+                            data-toggle-task="${task.id}" style="flex-shrink:0">
                             ${isDone ? '&#10003;' : ''}
                         </div>
-                        <span style="${isDone ? 'text-decoration:line-through;color:var(--text-3)' : ''}">
-                            ${this.esc(task.title)}
-                        </span>
-                        ${task.priority === 'high' ? `<span class="badge badge-red">Yuksek</span>` : ''}
-                        ${recurLabel}
+                        <div class="dd-plan-dot" style="background:${dotColor}"></div>
+                        <span class="dd-task-title ${isDone ? 'done-title' : ''}">${this.esc(task.title)}</span>
+                        ${highBadge}${recurBadge}
+                    </div>
+                `;
+            }).join('');
+
+        const notesHtml = dayNotes.length === 0
+            ? '<div class="dd-empty">Bu gün için not yok</div>'
+            : dayNotes.map(note => {
+                const preview = (note.content || '').replace(/\n/g, ' ').slice(0, 60);
+                return `
+                    <div class="dd-task-row" style="align-items:flex-start;gap:10px;padding:10px 0">
+                        <span style="font-size:0.9rem;flex-shrink:0;margin-top:1px">&#128221;</span>
+                        <div style="flex:1;min-width:0">
+                            <div class="dd-plan-title" style="font-size:0.84rem">${this.esc(note.title || 'İsimsiz Not')}</div>
+                            ${preview ? `<div style="font-size:0.75rem;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${this.esc(preview)}</div>` : ''}
+                            ${note.category ? `<span class="badge badge-accent" style="font-size:0.65rem;margin-top:4px">${this.esc(note.category)}</span>` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
 
         return `
             <div class="day-detail" id="day-detail">
-                <div class="day-detail-header">
-                    <span class="day-detail-title">${dateLabel}</span>
-                    <button class="btn btn-ghost btn-sm" id="close-day-detail">&#10005;</button>
+                <div class="day-detail-date-label">${this.esc(weekday)}</div>
+                <div class="day-detail-date-main">
+                    <span>${this.esc(dayMonth)}</span>
+                    <button class="day-detail-close" id="close-day-detail">&#10005;</button>
                 </div>
-                <div class="day-detail-section">
-                    <div class="day-detail-section-title">Calisma Plani</div>
-                    ${studyHtml}
-                </div>
-                <div class="day-detail-section">
-                    <div class="day-detail-section-title">Gorevler</div>
-                    ${tasksHtml}
-                </div>
+
+                <div class="day-detail-section-label">Çalışma Planı</div>
+                ${studyHtml}
+
+                <div class="dd-section-gap"></div>
+                <div class="day-detail-section-label">Görevler</div>
+                ${tasksHtml}
+
+                <div class="dd-section-gap"></div>
+                <div class="day-detail-section-label">Notlar</div>
+                ${notesHtml}
             </div>
         `;
     },
+
 
     // Nav butonlari sadece bir kez baglanir (onclick - ustune yazar, binmez)
     bindNavEvents() {
@@ -270,12 +311,13 @@ const DgsCalendar = {
             this.selectedDate = dateStr;
             this.refreshDays();
 
-            const detailArea = document.getElementById('day-detail-area');
+            const detailArea  = document.getElementById('day-detail-area');
+            const emptyNotice = document.getElementById('cal-side-empty');
             if (detailArea) {
                 detailArea.innerHTML = this.renderDayDetail(dateStr);
                 this.bindDayDetailEvents();
-                detailArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
+            if (emptyNotice) { emptyNotice.style.display = 'none'; }
         };
     },
 
@@ -291,6 +333,8 @@ const DgsCalendar = {
             closeBtn.onclick = () => {
                 this.selectedDate = null;
                 document.getElementById('day-detail-area').innerHTML = '';
+                const emptyNotice = document.getElementById('cal-side-empty');
+                if (emptyNotice) { emptyNotice.style.display = ''; }
                 this.refreshDays();
             };
         }
@@ -373,6 +417,14 @@ const DgsCalendar = {
     getSubjectColor(id, subjects) {
         const s = subjects.find(s => s.id === id);
         return s ? (s.color || '#7c5af0') : '#7c5af0';
+    },
+
+    localDateStr(date) {
+        const d = date || new Date();
+        const y  = d.getFullYear();
+        const m  = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${dd}`;
     },
 
     esc(text) {

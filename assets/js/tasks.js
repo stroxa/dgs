@@ -16,7 +16,7 @@ const Tasks = {
     render() {
         const tasks    = this.getFilteredTasks();
         const allTasks = Storage.getTasks();
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = Storage.localDateStr(new Date());
         const todayIdx = this.getTodayDayIndex();
         const pending  = allTasks.filter(t => this.isTaskPending(t, todayIdx, todayStr)).length;
         const done     = allTasks.filter(t => this.isTaskDone(t, todayStr)).length;
@@ -64,13 +64,13 @@ const Tasks = {
 
     renderTaskItem(task) {
         const priority    = this.PRIORITIES[task.priority] || this.PRIORITIES.medium;
-        const todayStr    = new Date().toISOString().split('T')[0];
+        const todayStr    = Storage.localDateStr(new Date());
         const isRecurring = task.recurrence && task.recurrence.days && task.recurrence.days.length > 0;
         const doneDates   = isRecurring ? (task.doneDates || (task.doneDate ? [task.doneDate] : [])) : [];
         const isDone      = isRecurring ? doneDates.includes(todayStr) : task.done;
 
         const dueLabel = !isRecurring && task.dueDate
-            ? new Date(task.dueDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+            ? new Date(task.dueDate + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
             : '';
 
         const recurBadge = isRecurring
@@ -127,7 +127,7 @@ const Tasks = {
                 const isRecurring = task && task.recurrence && task.recurrence.days && task.recurrence.days.length > 0;
                 if (!task) { return; }
                 if (isRecurring) {
-                    const todayStr = new Date().toISOString().split('T')[0];
+                    const todayStr = Storage.localDateStr(new Date());
                     Storage.toggleTaskDoneForDate(id, todayStr);
                 } else {
                     Storage.updateTask(id, { done: !task.done });
@@ -145,9 +145,11 @@ const Tasks = {
             if (list) {
                 list.innerHTML = tasks.map(t => this.renderTaskItem(t)).join('');
                 this.rebindTaskActions();
+                this.rebindCheckboxes();
             } else if (tasks.length > 0 && empty) {
                 empty.outerHTML = `<div class="task-list">${tasks.map(t => this.renderTaskItem(t)).join('')}</div>`;
                 this.rebindTaskActions();
+                this.rebindCheckboxes();
             }
         });
 
@@ -163,6 +165,25 @@ const Tasks = {
                 const id     = btn.dataset.id;
                 if (action === 'edit-task')   { this.showTaskModal(id); }
                 if (action === 'delete-task') { this.confirmDeleteTask(id); }
+            });
+        });
+    },
+
+    rebindCheckboxes() {
+        document.querySelectorAll('[data-toggle]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id          = el.dataset.toggle;
+                const task        = Storage.getTasks().find(t => t.id === id);
+                const isRecurring = task && task.recurrence && task.recurrence.days && task.recurrence.days.length > 0;
+                if (!task) { return; }
+                if (isRecurring) {
+                    const todayStr = Storage.localDateStr(new Date());
+                    Storage.toggleTaskDoneForDate(id, todayStr);
+                } else {
+                    Storage.updateTask(id, { done: !task.done });
+                }
+                App.navigateTo('tasks');
             });
         });
     },
@@ -292,15 +313,16 @@ const Tasks = {
 
     confirmDeleteTask(id) {
         App.showConfirm('Bu gorevi silmek istediginizden emin misiniz?', () => {
+            Storage.saveUndoSnapshot();
             Storage.deleteTask(id);
-            App.showToast('Gorev silindi', 'info');
+            App.showToast('Gorev silindi', 'info', true);
             App.navigateTo('tasks');
         });
     },
 
     getFilteredTasks() {
         const tasks    = Storage.getTasks();
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = Storage.localDateStr(new Date());
         const todayIdx = this.getTodayDayIndex();
         const query    = this.searchQuery.trim().toLowerCase();
 

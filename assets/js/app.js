@@ -18,10 +18,103 @@ const App = {
             this.updateFileStatus(null);
         }
 
+        this.carryForwardIncompleteDays();
+
         this.bindNavEvents();
         this.bindModalEvents();
         this.bindFileSetupEvents();
         this.navigateTo('dashboard');
+    },
+
+    carryForwardIncompleteDays() {
+        const todayStr = Storage.localDateStr(new Date());
+        const plan     = Storage.getStudyPlan();
+        const settings = Storage.getSettings();
+        const goals    = settings.subjectGoals || {};
+
+        // Find subjects with undone items on past dates
+        const affectedIds = new Set();
+        Object.keys(plan).forEach(dateStr => {
+            if (dateStr < todayStr) {
+                plan[dateStr].forEach(item => {
+                    if (!item.done) { affectedIds.add(item.subjectId); }
+                });
+            }
+        });
+
+        if (affectedIds.size === 0) { return; }
+
+        const subjects = Storage.getSubjects();
+
+        affectedIds.forEach(subjectId => {
+            const subject   = subjects.find(s => s.id === subjectId);
+            if (!subject) { return; }
+            const dailyGoal = goals[subjectId] || 0;
+
+            // Remove undone past items for this subject
+            Object.keys(plan).forEach(dateStr => {
+                if (dateStr < todayStr) {
+                    plan[dateStr] = plan[dateStr].filter(
+                        item => !(item.subjectId === subjectId && !item.done)
+                    );
+                }
+            });
+
+            // Preserve today's already-done items for this subject
+            const todayDone = (plan[todayStr] || []).filter(
+                item => item.subjectId === subjectId && item.done
+            );
+
+            // Clear this subject from today and all future dates
+            Object.keys(plan).forEach(dateStr => {
+                if (dateStr >= todayStr) {
+                    plan[dateStr] = plan[dateStr].filter(
+                        item => item.subjectId !== subjectId
+                    );
+                }
+            });
+
+            // Re-add today's done items
+            if (!plan[todayStr]) { plan[todayStr] = []; }
+            todayDone.forEach(item => plan[todayStr].push(item));
+
+            if (dailyGoal <= 0) { return; }
+
+            // Rebuild from today using the remaining video queue
+            const queue   = Subjects.buildSubjectQueue(subject);
+            let queueIdx  = 0;
+            let dayOffset = 0;
+
+            while (queueIdx < queue.length) {
+                const dayDate = new Date(todayStr + 'T00:00:00');
+                dayDate.setDate(dayDate.getDate() + dayOffset);
+                const dateStr = Storage.localDateStr(dayDate);
+
+                if (!plan[dateStr]) { plan[dateStr] = []; }
+
+                queue.slice(queueIdx, queueIdx + dailyGoal).forEach(item => {
+                    plan[dateStr].push({
+                        subjectId:    item.subjectId,
+                        subjectName:  item.subjectName,
+                        subtopicId:   item.subtopicId   || null,
+                        subtopicName: item.subtopicName || null,
+                        videoNames:   item.videoName ? [item.videoName] : [],
+                        count:        1,
+                        done:         false
+                    });
+                });
+
+                queueIdx  += dailyGoal;
+                dayOffset++;
+            }
+        });
+
+        // Clean up empty date entries
+        Object.keys(plan).forEach(dateStr => {
+            if (plan[dateStr].length === 0) { delete plan[dateStr]; }
+        });
+
+        Storage.saveStudyPlan(plan);
     },
 
     // --- Navigation ---
@@ -165,17 +258,43 @@ const App = {
 
     // --- Toast ---
 
-    showToast(message, type = 'info') {
+    showToast(message, type = 'info', withUndo = false) {
         const container = document.getElementById('toast-container');
         const toast     = document.createElement('div');
         toast.className = `toast ${type}`;
-        toast.textContent = message;
+
+        const msgSpan = document.createElement('span');
+        msgSpan.style.flex = '1';
+        msgSpan.textContent = message;
+        toast.appendChild(msgSpan);
+
+        let timer;
+
+        if (withUndo) {
+            const undoBtn = document.createElement('button');
+            undoBtn.className = 'toast-undo-btn';
+            undoBtn.textContent = 'Geri Al';
+            undoBtn.onclick = () => {
+                clearTimeout(timer);
+                toast.remove();
+                if (Storage.undo()) {
+                    this.navigateTo(this.currentPage);
+                    this.showToast('Geri alindi', 'success');
+                }
+            };
+            toast.appendChild(undoBtn);
+        }
+
         container.appendChild(toast);
 
-        setTimeout(() => {
+        const duration = withUndo ? 5000 : 3000;
+        timer = setTimeout(() => {
             toast.style.animation = 'toastIn 0.3s ease reverse';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+            setTimeout(() => {
+                toast.remove();
+                if (withUndo) { Storage.clearUndoSnapshot(); }
+            }, 300);
+        }, duration);
     },
 
     // --- File setup overlay ---
@@ -196,6 +315,7 @@ const App = {
                 this.hideFileSetupOverlay();
                 this.updateFileStatus(name);
                 this.showToast('Dosya yuklendi: ' + name, 'success');
+                this.carryForwardIncompleteDays();
                 this.navigateTo(this.currentPage);
             }
         });
@@ -283,6 +403,7 @@ const App = {
             try {
                 await Storage.importFromFile(file);
                 this.hideModal();
+                this.carryForwardIncompleteDays();
                 this.showToast('Veri yuklendi: ' + file.name, 'success');
                 this.navigateTo(this.currentPage);
             } catch (err) {

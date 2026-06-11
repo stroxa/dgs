@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "savedAt": "2026-05-21T17:44:53.672Z",
+  "notes": [],
+  "tasks": [],
+  "subjects": [
+    {
+      "name": "Matematik",
+      "color": "#60a5fa",
+      "videoNames": [
+        "Temel Bilgiler - 1",
+        "Temel Bilgiler - 2",
+        "Birinci Dereceden Denklemler - 1",
+        "Birinci Dereceden Denklemler - 2",
+        "Temel Kavramlar",
+        "Tek - Çift Sayılar",
+        "Ardışık Sayılar",
+        "Faktöriyel",
+        "Asal Sayılar",
+        "Basamak Kavramı",
+        "Bölme - Bölünebilme",
+        "Asal Çarpanlar",
+        "EBOB - EKOK",
+        "Rasyonel Sayılar",
+        "Ondalık Sayılar",
+        "İşlem Yeteneği",
+        "Tek - Çift Sayılar",
+        "Ardışık Sayılar - 1",
+        "Ardışık Sayılar - 2",
+        "Faktöriyel - 1",
+        "Faktöriyel - 2",
+        "Basamak Kavramı - 1",
+        "Basamak Kavramı - 2",
+        "Bölme Bölünebilme - 1",
+        "Bölme Bölünebilme - 2",
+        "Bölme Bölünebilme - 3",
+        "Asal Sayılar",
+        "Asal Çarpanlar",
+        "EBOB - EKOK - 1",
+        "EBOB - EKOK - 2",
+        "Rasyonel Sayılar - 1",
+        "Rasyonel Sayılar - 2",
+        "Birinci Dereceden Denklemler - 1",
+        "Birinci Dereceden Denklemler - 2",
+        "Birinci Dereceden Denklemler - 3",
+        "Birinci Dereceden Denklemler - 4",
+        "Mutlak Değer - 1",
+        "Mutlak Değer - 2",
+        "Mutlak Değer - 3",
+        "Üslü Sayılar - 1",
+        "Üslü Sayılar - 2",
+        "Üslü Sayılar - 3",
+        "Köklü Sayılar - 1",
+        "Köklü Sayılar - 2",
+        "Köklü Sayılar - 3",
+        "Köklü Sayılar - 4",
+        "Çarpanlara Ayırma - 1",
+        "Çarpanlara Ayırma - 2",
+        "Çarpanlara Ayırma - 3",
+        "Çarpanlara Ayırma - 4",
+        "Oran - Orantı - 1",
+        "Oran - Orantı - 2",
+        "Oran - Orantı - 3",
+        "Sayı Problemleri - 1",
+        "Sayı Problemleri - 2",
+        "Sayı Problemleri - 3",
+        "Kesir Problemleri",
+        "Yaş Problemleri",
+        "Yüzde Problemleri",
+        "Kar - Zarar Problemleri",
+        "Karışım Problemleri",
+        "İşçi Problemleri",
+        "Havuz Problemleri",
+        "Hareket Problemleri - 1",
+        "Hareket Problemleri - 2",
+        "Tablo ve Grafik - 1",
+        "Tablo ve Grafik - 2",
+        "Tablo ve Grafik - 3",
+        "Tablo ve Grafik - 4",
+        "Kümeler - 1",
+        "Kümeler - 2",
+        "Kümeler - 3",
+        "Fonksiyonlar - 1",
+        "Fonksiyonlar - 2",
+        "Fonksiyonlar - 3"
+      ],
+      "totalVideos": 75,
+      "completedVideos": 0,
+      "subtopics": [],
+      "id": "id_k8hssue0m_mpfr9h6g",
+      "createdAt": "2026-05-21T17:19:12.952Z"
+    }
+  ],
+  "exams": [],
+  "studyPlan": {
+    "2026-05-21": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Temel Bilgiler - 1",
+          "Temel Bilgiler - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-22": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Birinci Dereceden Denklemler - 1",
+          "Birinci Dereceden Denklemler - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-23": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Temel Kavramlar",
+          "Tek - Çift Sayılar"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-24": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Ardışık Sayılar",
+          "Faktöriyel"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-25": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Asal Sayılar",
+          "Basamak Kavramı"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-26": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Bölme - Bölünebilme",
+          "Asal Çarpanlar"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-27": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "EBOB - EKOK",
+          "Rasyonel Sayılar"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-28": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Ondalık Sayılar",
+          "İşlem Yeteneği"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-29": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Tek - Çift Sayılar",
+          "Ardışık Sayılar - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-30": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Ardışık Sayılar - 2",
+          "Faktöriyel - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-05-31": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Faktöriyel - 2",
+          "Basamak Kavramı - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-01": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Basamak Kavramı - 2",
+          "Bölme Bölünebilme - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-02": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Bölme Bölünebilme - 2",
+          "Bölme Bölünebilme - 3"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-03": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Asal Sayılar",
+          "Asal Çarpanlar"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-04": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "EBOB - EKOK - 1",
+          "EBOB - EKOK - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-05": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Rasyonel Sayılar - 1",
+          "Rasyonel Sayılar - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-06": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Birinci Dereceden Denklemler - 1",
+          "Birinci Dereceden Denklemler - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-07": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Birinci Dereceden Denklemler - 3",
+          "Birinci Dereceden Denklemler - 4"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-08": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Mutlak Değer - 1",
+          "Mutlak Değer - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-09": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Mutlak Değer - 3",
+          "Üslü Sayılar - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-10": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Üslü Sayılar - 2",
+          "Üslü Sayılar - 3"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-11": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Köklü Sayılar - 1",
+          "Köklü Sayılar - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-12": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Köklü Sayılar - 3",
+          "Köklü Sayılar - 4"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-13": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Çarpanlara Ayırma - 1",
+          "Çarpanlara Ayırma - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-14": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Çarpanlara Ayırma - 3",
+          "Çarpanlara Ayırma - 4"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-15": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Oran - Orantı - 1",
+          "Oran - Orantı - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-16": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Oran - Orantı - 3",
+          "Sayı Problemleri - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-17": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Sayı Problemleri - 2",
+          "Sayı Problemleri - 3"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-18": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Kesir Problemleri",
+          "Yaş Problemleri"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-19": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Yüzde Problemleri",
+          "Kar - Zarar Problemleri"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-20": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Karışım Problemleri",
+          "İşçi Problemleri"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-21": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Havuz Problemleri",
+          "Hareket Problemleri - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-22": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Hareket Problemleri - 2",
+          "Tablo ve Grafik - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-23": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Tablo ve Grafik - 2",
+          "Tablo ve Grafik - 3"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-24": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Tablo ve Grafik - 4",
+          "Kümeler - 1"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-25": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Kümeler - 2",
+          "Kümeler - 3"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-26": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Fonksiyonlar - 1",
+          "Fonksiyonlar - 2"
+        ],
+        "count": 2
+      }
+    ],
+    "2026-06-27": [
+      {
+        "subjectId": "id_k8hssue0m_mpfr9h6g",
+        "subjectName": "Matematik",
+        "subtopicId": null,
+        "subtopicName": null,
+        "videoNames": [
+          "Fonksiyonlar - 3"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  "settings": {
+    "subjectGoals": {
+      "id_k8hssue0m_mpfr9h6g": 2
+    },
+    "examDate": "2026-07-19"
+  }
+}

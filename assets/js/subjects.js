@@ -130,10 +130,10 @@ const Subjects = {
     },
 
     renderPlanSummary(plan, subjects) {
-        const today           = new Date().toISOString().split('T')[0];
+        const today           = Storage.localDateStr(new Date());
         const todayItems      = plan[today] || [];
         const totalDays       = Object.keys(plan).length;
-        const todayVideoCount = todayItems.reduce((s, item) => s + (item.count || 1), 0);
+        const todayVideoCount = todayItems.length;
 
         return `
             <div class="plan-summary">
@@ -168,25 +168,22 @@ const Subjects = {
                     <div style="font-size:0.82rem;font-weight:600;color:var(--text-3);margin-bottom:10px">BUGUNUN PROGRAMI</div>
                     <div style="display:flex;flex-direction:column;gap:8px">
                         ${todayItems.map((item, idx) => {
-                            const color     = this.getSubjectColor(item.subjectId, subjects);
-                            const itemStyle = item.done ? 'opacity:0.5;text-decoration:line-through' : '';
-                            const videoList = item.videoNames && item.videoNames.length > 0
-                                ? item.videoNames.map(v =>
-                                    `<div style="font-size:0.78rem;color:var(--text-2);padding-left:14px;margin-top:2px">— ${this.esc(v)}</div>`
-                                  ).join('')
-                                : '';
+                            const color    = this.getSubjectColor(item.subjectId, subjects);
+                            const videoName = item.videoNames && item.videoNames.length > 0
+                                ? item.videoNames[0] : null;
+                            const subtitle = videoName || item.subtopicName
+                                || (item.count > 1 ? item.count + ' video' : null);
                             return `
-                                <div style="${itemStyle}">
+                                <div style="${item.done ? 'opacity:0.55' : ''}">
                                     <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem">
                                         <div class="task-checkbox ${item.done ? 'checked' : ''}"
                                             data-plan-date="${today}" data-plan-idx="${idx}">
                                             ${item.done ? '&#10003;' : ''}
                                         </div>
                                         <div class="color-dot" style="background:${color}"></div>
-                                        <span style="font-weight:500">${this.esc(item.subjectName)}</span>
-                                        <span style="color:var(--text-3)">${item.count} video</span>
+                                        <span style="font-weight:500;${item.done ? 'text-decoration:line-through' : ''}">${this.esc(item.subjectName)}</span>
+                                        ${subtitle ? `<span style="color:var(--text-3);font-size:0.8rem">— ${this.esc(subtitle)}</span>` : ''}
                                     </div>
-                                    ${videoList}
                                 </div>
                             `;
                         }).join('')}
@@ -215,8 +212,9 @@ const Subjects = {
         });
 
         document.getElementById('clear-plan-btn')?.addEventListener('click', () => {
+            Storage.saveUndoSnapshot();
             Storage.saveStudyPlan({});
-            App.showToast('Plan silindi', 'info');
+            App.showToast('Plan silindi', 'info', true);
             App.navigateTo('subjects');
         });
 
@@ -239,10 +237,34 @@ const Subjects = {
             el.onclick = () => {
                 const dateStr = el.dataset.planDate;
                 const idx     = parseInt(el.dataset.planIdx);
+
+                const plan   = Storage.getStudyPlan();
+                const item   = plan[dateStr]?.[idx];
+                if (!item) { return; }
+                const wasDone = !!item.done;
+
                 Storage.togglePlanItemDone(dateStr, idx);
+                this.updateSubjectProgress(item.subjectId, item.subtopicId, item.count || 1, wasDone ? -1 : 1);
                 App.navigateTo('subjects');
             };
         });
+    },
+
+    updateSubjectProgress(subjectId, subtopicId, count, delta) {
+        const subject = Storage.getSubjects().find(s => s.id === subjectId);
+        if (!subject) { return; }
+
+        if (subject.subtopics && subject.subtopics.length > 0 && subtopicId) {
+            const st = subject.subtopics.find(s => s.id === subtopicId);
+            if (st) {
+                st.completedCount = Math.max(0, Math.min(st.videoCount, (st.completedCount || 0) + delta * count));
+                Storage.updateSubject(subjectId, { subtopics: subject.subtopics });
+            }
+        } else {
+            const total       = subject.videoNames ? subject.videoNames.length : (subject.totalVideos || 0);
+            const newCompleted = Math.max(0, Math.min(total, (subject.completedVideos || 0) + delta * count));
+            Storage.updateSubject(subjectId, { completedVideos: newCompleted });
+        }
     },
 
     // --- Modaller ---
@@ -551,8 +573,9 @@ Kartezyen Carpim" style="min-height:160px;font-size:0.82rem;line-height:1.6"></t
 
     confirmDeleteSubject(id) {
         App.showConfirm('Bu konuyu silmek istediginizden emin misiniz?', () => {
+            Storage.saveUndoSnapshot();
             Storage.deleteSubject(id);
-            App.showToast('Konu silindi', 'info');
+            App.showToast('Konu silindi', 'info', true);
             App.navigateTo('subjects');
         });
     },
@@ -561,18 +584,103 @@ Kartezyen Carpim" style="min-height:160px;font-size:0.82rem;line-height:1.6"></t
         const subject = Storage.getSubjects().find(s => s.id === id);
         if (!subject) { return; }
 
+        Storage.saveUndoSnapshot();
+
+        let completedVideoName  = null;
+        let completedSubtopicId = null;
+
         if (subject.subtopics && subject.subtopics.length > 0) {
             const st = subject.subtopics.find(s => (s.completedCount || 0) < s.videoCount);
-            if (st) { st.completedCount = (st.completedCount || 0) + 1; }
+            if (st) {
+                completedSubtopicId = st.id;
+                st.completedCount   = (st.completedCount || 0) + 1;
+            }
             Storage.updateSubject(id, { subtopics: subject.subtopics });
         } else {
+            const oldCompleted = subject.completedVideos || 0;
+            if (subject.videoNames && subject.videoNames[oldCompleted]) {
+                completedVideoName = subject.videoNames[oldCompleted];
+            }
             const total    = subject.videoNames ? subject.videoNames.length : (subject.totalVideos || 0);
-            const completed = Math.min((subject.completedVideos || 0) + 1, total);
+            const completed = Math.min(oldCompleted + 1, total);
             Storage.updateSubject(id, { completedVideos: completed });
         }
 
-        App.showToast('Video tamamlandi', 'success');
+        const updated = Storage.getSubjects().find(s => s.id === id);
+        this.rebuildSubjectPlanAfterCompletion(updated, completedVideoName, completedSubtopicId);
+
+        App.showToast('Video tamamlandi', 'success', true);
         App.navigateTo('subjects');
+    },
+
+    rebuildSubjectPlanAfterCompletion(subject, completedVideoName, completedSubtopicId) {
+        const settings  = Storage.getSettings();
+        const goals     = settings.subjectGoals || {};
+        const dailyGoal = goals[subject.id] || 0;
+        if (dailyGoal <= 0) { return; }
+
+        const todayStr = Storage.localDateStr(new Date());
+        const plan     = Storage.getStudyPlan();
+
+        // Yarin ve sonrasindaki bu konuya ait tum plani temizle
+        Object.keys(plan).forEach(dateStr => {
+            if (dateStr > todayStr) {
+                plan[dateStr] = plan[dateStr].filter(item => item.subjectId !== subject.id);
+            }
+        });
+
+        // Bugunun bitmemis ogelerini temizle, tamamlanan videoyu done item olarak ekle
+        if (!plan[todayStr]) { plan[todayStr] = []; }
+        plan[todayStr] = plan[todayStr].filter(
+            item => !(item.subjectId === subject.id && !item.done)
+        );
+        const subtopicName = completedSubtopicId
+            ? (subject.subtopics?.find(s => s.id === completedSubtopicId)?.name || null)
+            : null;
+        plan[todayStr].push({
+            subjectId:    subject.id,
+            subjectName:  subject.name,
+            subtopicId:   completedSubtopicId || null,
+            subtopicName: subtopicName,
+            videoNames:   completedVideoName ? [completedVideoName] : [],
+            count:        1,
+            done:         true
+        });
+
+        // Kalan videolari yarindan itibaren dagit (her video ayri item)
+        const queue   = this.buildSubjectQueue(subject);
+        let queueIdx  = 0;
+        let dayOffset = 1;
+
+        while (queueIdx < queue.length) {
+            const dayDate = new Date(todayStr + 'T00:00:00');
+            dayDate.setDate(dayDate.getDate() + dayOffset);
+            const dateStr = this.localDateStr(dayDate);
+
+            if (!plan[dateStr]) { plan[dateStr] = []; }
+
+            queue.slice(queueIdx, queueIdx + dailyGoal).forEach(item => {
+                plan[dateStr].push({
+                    subjectId:    item.subjectId,
+                    subjectName:  item.subjectName,
+                    subtopicId:   item.subtopicId   || null,
+                    subtopicName: item.subtopicName || null,
+                    videoNames:   item.videoName ? [item.videoName] : [],
+                    count:        1,
+                    done:         false
+                });
+            });
+
+            queueIdx  += dailyGoal;
+            dayOffset++;
+        }
+
+        // Bos tarihleri temizle
+        Object.keys(plan).forEach(dateStr => {
+            if (plan[dateStr].length === 0) { delete plan[dateStr]; }
+        });
+
+        Storage.saveStudyPlan(plan);
     },
 
     // --- Plan uretme ---
@@ -735,9 +843,10 @@ Kartezyen Carpim" style="min-height:160px;font-size:0.82rem;line-height:1.6"></t
         );
 
         const doGenerate = () => {
+            Storage.saveUndoSnapshot();
             const plan = this.generatePlanFromGoals(subjects, goals, startDate);
             Storage.saveStudyPlan(plan);
-            App.showToast('Calisma plani olusturuldu', 'success');
+            App.showToast('Calisma plani olusturuldu', 'success', true);
             App.hideModal();
             App.navigateTo('subjects');
         };
@@ -747,6 +856,13 @@ Kartezyen Carpim" style="min-height:160px;font-size:0.82rem;line-height:1.6"></t
         } else {
             doGenerate();
         }
+    },
+
+    localDateStr(date) {
+        const y  = date.getFullYear();
+        const m  = String(date.getMonth() + 1).padStart(2, '0');
+        const d  = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
     },
 
     generatePlanFromGoals(subjects, goals, startDateStr = null) {
@@ -765,42 +881,21 @@ Kartezyen Carpim" style="min-height:160px;font-size:0.82rem;line-height:1.6"></t
             while (queueIdx < queue.length) {
                 const dayDate = new Date(today);
                 dayDate.setDate(dayDate.getDate() + dayOffset);
-                const dateStr = dayDate.toISOString().split('T')[0];
+                const dateStr = this.localDateStr(dayDate);
 
                 if (!plan[dateStr]) { plan[dateStr] = []; }
 
-                const chunk    = queue.slice(queueIdx, queueIdx + dailyCount);
-                const dayItems = [];
+                const chunk = queue.slice(queueIdx, queueIdx + dailyCount);
 
                 chunk.forEach(item => {
-                    const mergeIdx = dayItems.findIndex(
-                        d => d.subjectId === item.subjectId && d.subtopicId === item.subtopicId
-                    );
-                    if (mergeIdx >= 0) {
-                        dayItems[mergeIdx].count++;
-                        if (item.videoName) { dayItems[mergeIdx].videoNames.push(item.videoName); }
-                    } else {
-                        dayItems.push({
-                            subjectId:    item.subjectId,
-                            subjectName:  item.subjectName,
-                            subtopicId:   item.subtopicId   || null,
-                            subtopicName: item.subtopicName || null,
-                            videoNames:   item.videoName ? [item.videoName] : [],
-                            count:        1
-                        });
-                    }
-                });
-
-                dayItems.forEach(newItem => {
-                    const existingIdx = plan[dateStr].findIndex(
-                        d => d.subjectId === newItem.subjectId && d.subtopicId === newItem.subtopicId
-                    );
-                    if (existingIdx >= 0) {
-                        plan[dateStr][existingIdx].count += newItem.count;
-                        newItem.videoNames.forEach(v => plan[dateStr][existingIdx].videoNames.push(v));
-                    } else {
-                        plan[dateStr].push(newItem);
-                    }
+                    plan[dateStr].push({
+                        subjectId:    item.subjectId,
+                        subjectName:  item.subjectName,
+                        subtopicId:   item.subtopicId   || null,
+                        subtopicName: item.subtopicName || null,
+                        videoNames:   item.videoName ? [item.videoName] : [],
+                        count:        1
+                    });
                 });
 
                 queueIdx  += dailyCount;
@@ -850,104 +945,6 @@ Kartezyen Carpim" style="min-height:160px;font-size:0.82rem;line-height:1.6"></t
             }
         }
         return queue;
-    },
-
-    generatePlan(subjects, dailyGoal) {
-        // Queue: her giris bir video
-        const queue = [];
-
-        subjects.forEach(subject => {
-            if (subject.subtopics && subject.subtopics.length > 0) {
-                // Alt konular varsa
-                subject.subtopics.forEach(st => {
-                    const remaining = (st.videoCount || 0) - (st.completedCount || 0);
-                    for (let i = 0; i < remaining; i++) {
-                        queue.push({
-                            subjectId:    subject.id,
-                            subjectName:  subject.name,
-                            videoName:    null,
-                            subtopicId:   st.id,
-                            subtopicName: st.name
-                        });
-                    }
-                });
-            } else if (subject.videoNames && subject.videoNames.length > 0) {
-                // Video isimleri listesi varsa
-                const completed = subject.completedVideos || 0;
-                subject.videoNames.slice(completed).forEach(videoName => {
-                    queue.push({
-                        subjectId:   subject.id,
-                        subjectName: subject.name,
-                        videoName:   videoName,
-                        subtopicId:  null,
-                        subtopicName: null
-                    });
-                });
-            } else {
-                // Sadece sayi
-                const remaining = (subject.totalVideos || 0) - (subject.completedVideos || 0);
-                for (let i = 0; i < remaining; i++) {
-                    queue.push({
-                        subjectId:   subject.id,
-                        subjectName: subject.name,
-                        videoName:   null,
-                        subtopicId:  null,
-                        subtopicName: null
-                    });
-                }
-            }
-        });
-
-        // Gunlere dagit
-        const plan   = {};
-        const today  = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        let queueIdx  = 0;
-        let dayOffset = 0;
-
-        while (queueIdx < queue.length) {
-            const dayDate = new Date(today);
-            dayDate.setDate(dayDate.getDate() + dayOffset);
-            const dateStr = dayDate.toISOString().split('T')[0];
-
-            const dayItems   = [];
-            let   dayCount   = 0;
-
-            while (dayCount < dailyGoal && queueIdx < queue.length) {
-                const item = queue[queueIdx];
-
-                // Ayni konu + alt konu -> birlestir
-                const mergeIdx = dayItems.findIndex(
-                    d => d.subjectId === item.subjectId && d.subtopicId === item.subtopicId
-                );
-
-                if (mergeIdx >= 0) {
-                    dayItems[mergeIdx].count++;
-                    if (item.videoName) {
-                        dayItems[mergeIdx].videoNames = dayItems[mergeIdx].videoNames || [];
-                        dayItems[mergeIdx].videoNames.push(item.videoName);
-                    }
-                } else {
-                    dayItems.push({
-                        subjectId:    item.subjectId,
-                        subjectName:  item.subjectName,
-                        subtopicId:   item.subtopicId   || null,
-                        subtopicName: item.subtopicName || null,
-                        videoNames:   item.videoName ? [item.videoName] : [],
-                        count:        1
-                    });
-                }
-
-                dayCount++;
-                queueIdx++;
-            }
-
-            plan[dateStr] = dayItems;
-            dayOffset++;
-        }
-
-        return plan;
     },
 
     // --- Yardimcilar ---
